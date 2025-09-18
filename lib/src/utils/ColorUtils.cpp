@@ -173,7 +173,7 @@ std::optional<QColor> tryGetColorFromHexaString(QString const& str) {
 }
 
 std::optional<QColor> tryGetColorFromVariant(QVariant const& variant) {
-  const auto variantType = variant.typeId();
+  const auto variantType = variant.type();
 
   // Channel list ([RRR, GGG, BBB, AAA]).
   if (variantType == QMetaType::Type::QVariantList) {

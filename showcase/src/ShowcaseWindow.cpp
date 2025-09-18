@@ -192,29 +192,27 @@ struct ShowcaseWindow::Impl {
     const auto cb = []() {
       // Just for the example.
     };
-
     {
       auto* menu = menuBar->addMenu("File");
       {
         // TODO: Use the enum provided by Qt6 instead of strings for icon IDs.
-        menu->addAction(makeThemedIcon(Icons16::Document_New), "New", QKeySequence::StandardKey::New, cb);
-        menu->addAction(makeThemedIcon(Icons16::Document_Open), "Open...", QKeySequence::StandardKey::Open, cb);
+        menu->addAction(makeThemedIcon(Icons16::Document_New), "New", cb, QKeySequence::StandardKey::New);
+        menu->addAction(makeThemedIcon(Icons16::Document_Open), "Open...", cb, QKeySequence::Open);
 
         auto* recentFilesMenu = menu->addMenu(makeThemedIcon(Icons16::Document_OpenRecent), "Recent Files");
         for (auto i = 0; i < 5; ++i) {
           recentFilesMenu->addAction(
-            makeThemedIcon(Icons16::File_File), QString("Recent File %1").arg(i + 1), QKeySequence{}, cb);
+            makeThemedIcon(Icons16::File_File), QString("Recent File %1").arg(i + 1), cb, QKeySequence{});
         }
 
         menu->addSeparator();
-        menu->addAction(makeThemedIcon(Icons16::Action_Save), "Save", QKeySequence::StandardKey::Save, cb);
-        menu->addAction(makeThemedIcon(Icons16::Action_Close), "Close", QKeySequence::StandardKey::Close, cb);
-        menu->addAction(makeThemedIcon(Icons16::Action_Print), "Print...", QKeySequence::StandardKey::Print, cb);
-        menu->addAction(makeThemedIcon(Icons16::Action_PrintPreview), "Print Preview...", QKeySequence{}, cb);
+        menu->addAction(makeThemedIcon(Icons16::Action_Save), "Save", cb, QKeySequence::Save);
+        menu->addAction(makeThemedIcon(Icons16::Action_Close), "Close", cb, QKeySequence::Close);
+        menu->addAction(makeThemedIcon(Icons16::Action_Print), "Print...", cb, QKeySequence::Print);
+        menu->addAction(makeThemedIcon(Icons16::Action_PrintPreview), "Print Preview...", cb, QKeySequence{});
 
         menu->addSeparator();
-        menu->addAction(
-          makeThemedIcon(Icons16::Navigation_Settings), "Preferences...", QKeySequence::StandardKey::Preferences, cb);
+        menu->addAction(makeThemedIcon(Icons16::Navigation_Settings), "Preferences...", cb, QKeySequence::Preferences);
 
         menu->addSeparator();
 #ifdef Q_OS_WIN
@@ -223,34 +221,37 @@ struct ShowcaseWindow::Impl {
 #else
         const auto quitShortcut = QKeySequence(QKeySequence::Quit);
 #endif
-        menu->addAction(makeThemedIcon(Icons16::Action_Close), "Quit", quitShortcut, []() {
-          qApp->quit();
-        });
+        menu->addAction(
+          makeThemedIcon(Icons16::Action_Close), "Quit",
+          []() {
+            qApp->quit();
+          },
+          quitShortcut);
       }
     }
     {
       auto* menu = menuBar->addMenu("Edit");
       {
-        menu->addAction(makeThemedIcon(Icons16::Action_Undo), "Undo", QKeySequence::StandardKey::Undo, cb);
-        menu->addAction(makeThemedIcon(Icons16::Action_Redo), "Redo", QKeySequence::StandardKey::Redo, cb);
+        menu->addAction(makeThemedIcon(Icons16::Action_Undo), "Undo", cb, QKeySequence::StandardKey::Undo);
+        menu->addAction(makeThemedIcon(Icons16::Action_Redo), "Redo", cb, QKeySequence::StandardKey::Redo);
 
         menu->addSeparator();
-        menu->addAction(makeThemedIcon(Icons16::Action_Cut), "Cut", QKeySequence::StandardKey::Cut, cb);
-        menu->addAction(makeThemedIcon(Icons16::Action_Copy), "Copy", QKeySequence::StandardKey::Copy, cb);
-        menu->addAction(makeThemedIcon(Icons16::Action_Paste), "Paste", QKeySequence::StandardKey::Paste, cb);
-        menu->addAction(makeThemedIcon(Icons16::Action_Trash), "Delete", QKeySequence::StandardKey::Delete, cb);
+        menu->addAction(makeThemedIcon(Icons16::Action_Cut), "Cut", cb, QKeySequence::StandardKey::Cut);
+        menu->addAction(makeThemedIcon(Icons16::Action_Copy), "Copy", cb, QKeySequence::StandardKey::Copy);
+        menu->addAction(makeThemedIcon(Icons16::Action_Paste), "Paste", cb, QKeySequence::StandardKey::Paste);
+        menu->addAction(makeThemedIcon(Icons16::Action_Trash), "Delete", cb, QKeySequence::StandardKey::Delete);
       }
     }
     {
       auto* menu = menuBar->addMenu("View");
       {
-        menu->addAction(makeThemedIcon(Icons16::Action_ZoomIn), "Zoom In", QKeySequence::StandardKey::ZoomIn, cb);
-        menu->addAction(makeThemedIcon(Icons16::Action_ZoomOut), "Zoom Out", QKeySequence::StandardKey::ZoomOut, cb);
-        menu->addAction(makeThemedIcon(Icons16::Action_ZoomFit), "Fit", QKeySequence{}, cb);
+        menu->addAction(makeThemedIcon(Icons16::Action_ZoomIn), "Zoom In", cb, QKeySequence::StandardKey::ZoomIn);
+        menu->addAction(makeThemedIcon(Icons16::Action_ZoomOut), "Zoom Out", cb, QKeySequence::StandardKey::ZoomOut);
+        menu->addAction(makeThemedIcon(Icons16::Action_ZoomFit), "Fit", cb, QKeySequence{});
 
         menu->addSeparator();
         menu->addAction(
-          makeThemedIcon(Icons16::Action_Fullscreen), "Full Screen", QKeySequence::StandardKey::FullScreen, cb);
+          makeThemedIcon(Icons16::Action_Fullscreen), "Full Screen", cb, QKeySequence::StandardKey::FullScreen);
 
         if (themeManager) {
           auto* themeMenu = menu->addMenu("Theme");
@@ -283,31 +284,37 @@ struct ShowcaseWindow::Impl {
 
           themeMenu->addSeparator();
           themeMenu->addAction(
-            makeThemedIcon(Icons16::Action_Swap), "Switch Theme", { Qt::CTRL | Qt::Key_T }, [this]() {
+            makeThemedIcon(Icons16::Action_Swap), "Switch Theme",
+            [this]() {
               switchTheme();
-            });
+            },
+            QKeySequence(Qt::CTRL + Qt::Key_T));
         }
       }
     }
     {
       auto* menu = menuBar->addMenu("Help");
       {
-        menu->addAction(makeThemedIcon(Icons16::Misc_Mail), "Contact", QKeySequence{}, cb);
-        menu->addAction(makeThemedIcon(Icons16::Misc_Info), "About...", QKeySequence{}, [this]() {
-          auto* dialog = new oclero::qlementine::AboutDialog(&owner);
-          dialog->setWindowTitle(QString("About %1").arg(QApplication::applicationDisplayName()));
-          dialog->setDescription("An application to showcase Qlementine's capabilities as a QStyle library.");
-          dialog->setWebsiteUrl("https://oclero.github.io/qlementine");
-          dialog->setLicense("Licensed under MIT license.");
-          dialog->setCopyright("© Olivier Cléro");
-          dialog->addSocialMediaLink(
-            "GitHub", "https://github.com/oclero/qlementine", makeThemedIcon(Icons16::Brand_GithubFill));
-          dialog->addSocialMediaLink(
-            "Mastodon", "https://mastodon.online/@oclero", makeThemedIcon(Icons16::Brand_MastodonFill));
-          dialog->addSocialMediaLink("GitLab", "https://gitlab.com/oclero", makeThemedIcon(Icons16::Brand_GitlabFill));
+        menu->addAction(makeThemedIcon(Icons16::Misc_Mail), "Contact", cb, QKeySequence{});
+        menu->addAction(
+          makeThemedIcon(Icons16::Misc_Info), "About...",
+          [this]() {
+            auto* dialog = new oclero::qlementine::AboutDialog(&owner);
+            dialog->setWindowTitle(QString("About %1").arg(QApplication::applicationDisplayName()));
+            dialog->setDescription("An application to showcase Qlementine's capabilities as a QStyle library.");
+            dialog->setWebsiteUrl("https://oclero.github.io/qlementine");
+            dialog->setLicense("Licensed under MIT license.");
+            dialog->setCopyright("© Olivier Cléro");
+            dialog->addSocialMediaLink(
+              "GitHub", "https://github.com/oclero/qlementine", makeThemedIcon(Icons16::Brand_GithubFill));
+            dialog->addSocialMediaLink(
+              "Mastodon", "https://mastodon.online/@oclero", makeThemedIcon(Icons16::Brand_MastodonFill));
+            dialog->addSocialMediaLink(
+              "GitLab", "https://gitlab.com/oclero", makeThemedIcon(Icons16::Brand_GitlabFill));
 
-          dialog->show();
-        });
+            dialog->show();
+          },
+          QKeySequence{});
       }
     }
   }

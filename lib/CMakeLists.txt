@@ -103,11 +103,13 @@ set(RESOURCES
   resources/qlementine_font_roboto.qrc
 )
 
+qt5_add_resources(RESOURCES_RCC ${RESOURCES})
+
 # Create target.
-qt_add_library(${PROJECT_NAME} STATIC
+add_library(${PROJECT_NAME} STATIC
   ${HEADERS}
   ${SOURCES}
-  ${RESOURCES}
+  ${RESOURCES_RCC}
 )
 include(CMakePackageConfigHelpers)
 

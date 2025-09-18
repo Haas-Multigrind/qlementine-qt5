@@ -114,7 +114,7 @@ void Switch::paintEvent(QPaintEvent*) {
   }
 }
 
-void Switch::enterEvent(QEnterEvent* e) {
+void Switch::enterEvent(QEvent* e) {
   QAbstractButton::enterEvent(e);
   _isMouseOver = true;
   startAnimation();

@@ -1375,7 +1375,7 @@ QPixmap getPixmap(
   if (QPixmapCache::find(cacheKey, &pixmap)) {
     return pixmap;
   }
-  pixmap = icon.pixmap(iconSize, devicePixelRatio, iconMode, iconState);
+  pixmap = icon.pixmap(iconSize, iconMode, iconState);
   QPixmapCache::insert(cacheKey, pixmap);
   return pixmap;
 }

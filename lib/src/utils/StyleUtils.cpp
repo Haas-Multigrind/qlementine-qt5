@@ -98,7 +98,7 @@ bool shouldNotHaveWheelEvents(const QWidget* w) {
 
 int getTabIndex(const QStyleOptionTab* optTab, const QWidget* parentWidget) {
   if (const auto* optTabV4 = qstyleoption_cast<const QStyleOptionTab*>(optTab)) {
-    return optTabV4->tabIndex;
+    return optTabV4->row;
   }
 
   if (const auto* tabBar = qobject_cast<const QTabBar*>(parentWidget)) {
